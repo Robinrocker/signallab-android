@@ -1,0 +1,12 @@
+[package]
+name = "signallab_core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "signallab_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+jni = "0.21.1"
+rustfft = "6.4"
