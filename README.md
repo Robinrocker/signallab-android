@@ -1,44 +1,49 @@
 # SignalLab
 
-Offline real-time acoustic spectrum analyzer, waterfall spectrogram, pitch & SPL meter, and 6-waveform signal generator powered by a Rust DSP core and Jetpack Compose.
+[![CI](https://github.com/Robinrocker/signallab-android/actions/workflows/ci.yml/badge.svg)](https://github.com/Robinrocker/signallab-android/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Robinrocker/signallab-android)](https://github.com/Robinrocker/signallab-android/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## Architecture
+> Offline real-time acoustic spectrum analyzer, waterfall spectrogram, pitch/SPL meter & 6-waveform signal generator
+>
+> 离线实时声学频谱仪、瀑布图、音高/分贝计与 6 波形信号发生器（Rust DSP + Jetpack Compose）
 
-- **ust-core/** — Pure Rust computation/DSP/crypto engine compiled to rm64-v8a (cdylib via JNI) with host unit tests (cargo test).
-- **ndroid-app/** — Native Android Jetpack Compose + Material 3 UI with graceful Demo Mode fallback when the native .so is absent.
-- **CONTRACT.md** — Exact JNI bridge signatures and binary/JSON data layout shared between Rust and Kotlin.
-- **scripts/** — Cross-compilation helper script for arch64-linux-android.
+## Screenshot / 真机实拍
 
-## Quick Start
+<p align="center">
+  <img src="docs/screenshot.png" alt="SignalLab Screenshot" width="320" />
+</p>
+## Highlights / 核心特性
 
-### 1. Build & Test Rust Core
+- **Real-time FFT & Waterfall**: 4096-point Hann-windowed FFT mapped to 256 logarithmic bins (20 Hz – Nyquist) with zero-GC Rust DSP.
+- **Pitch & SPL Meter**: Normalized autocorrelation pitch tracker (note name + cents offset) and RMS/SPL estimator.
+- **6-Waveform Signal Generator**: Continuous-phase Sine, Square, Triangle, Sawtooth, White Noise & Pink Noise via AudioTrack.
+- **Ultra-light R8 Release**: Only **2.66 MB** (rm64-v8a, bundled with native Rust .so).
+
+## Download / 下载安装
+
+Download the signed, R8-minified `arm64-v8a` APK directly from **[Releases](https://github.com/Robinrocker/signallab-android/releases/latest)** (Android 10+ / API 29+).
+
+## Architecture / 架构说明
+
+- `rust-core/` — Pure Rust computation/DSP/crypto engine compiled to `arm64-v8a` JNI library (`libsignallab_core.so`) with host unit tests (`cargo test`).
+- `android-app/` — Native Android Jetpack Compose + Material 3 UI with automatic Demo Mode fallback when the native `.so` is absent.
+- `CONTRACT.md` — Shared JNI method signatures and binary/JSON data layout.
+- `scripts/` — Cross-compilation helper script for `aarch64-linux-android`.
+
+## Build from Source / 从源码构建
 
 `ash
-cd rust-core
-cargo test
-`
+# 1. Test Rust core
+cd rust-core && cargo test
 
-### 2. Cross-Compile for Android (rm64-v8a)
-
-Make sure arch64-linux-android target and Android NDK (ANDROID_NDK_HOME) are installed:
-
-`ash
+# 2. Cross-compile arm64-v8a .so (requires Android NDK & aarch64-linux-android target)
 rustup target add aarch64-linux-android
-`
-
-Then run the build script in scripts/ (Windows PowerShell) or build with cargo-ndk:
-
-`ash
 cargo ndk -t arm64-v8a -o ../android-app/app/src/main/jniLibs build --release
-`
 
-### 3. Build Android APK
-
-Create ndroid-app/local.properties pointing to your Android SDK (sdk.dir=...), then run:
-
-`ash
-cd android-app
-./gradlew :app:testDebugUnitTest :app:assembleDebug
+# 3. Build Android APK
+cd ../android-app
+./gradlew :app:testDebugUnitTest :app:assembleRelease
 `
 
 ## License
